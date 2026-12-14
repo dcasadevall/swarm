@@ -1,0 +1,28 @@
+# swarm on Fly.io
+#
+# One small machine is enough: the simulation is a few milliseconds per tick and
+# each client costs tens of KB/s. SWARM_ENTITIES is lowered from the local
+# default of 1,000,000 because a shared-cpu-1x has one core and 512 MB, where a
+# million entities would miss the 33 ms tick budget. The page reports whatever
+# it is actually running, so the numbers on screen stay honest.
+app = "swarm-demo"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  SWARM_ENTITIES = "250000"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Idle machines stop; an incoming request (including the WebSocket connect)
+  # starts them again, so an unvisited demo costs nothing.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
