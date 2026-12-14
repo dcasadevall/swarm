@@ -1,10 +1,12 @@
 # swarm on Fly.io
 #
-# One small machine is enough: the simulation is a few milliseconds per tick and
-# each client costs tens of KB/s. SWARM_ENTITIES is lowered from the local
-# default of 1,000,000 because a shared-cpu-1x has one core and 512 MB, where a
-# million entities would miss the 33 ms tick budget. The page reports whatever
-# it is actually running, so the numbers on screen stay honest.
+# SWARM_ENTITIES is far below the local default of 1,000,000, and that is not a
+# rounding-down: shared-cpu-1x is ONE core, while the laptop benchmark had 16.
+# World.Step shards across GOMAXPROCS, so the headline figure does not transfer
+# at all. 250k here ran the tick at ~490-710% of its 33 ms budget — the
+# simulation visibly crawled. This value is measured under load on the real
+# machine. The HUD reports whatever is actually running, so the page and the
+# demo always agree.
 app = "swarm-demo"
 primary_region = "fra"
 
@@ -12,7 +14,10 @@ primary_region = "fra"
   dockerfile = "Dockerfile"
 
 [env]
-  SWARM_ENTITIES = "250000"
+  SWARM_ENTITIES = "40000"
+  # Scaled with the entity count so a view still holds a few hundred:
+  # density per view, not population, is what the demo is showing.
+  SWARM_WORLD = "13000"
 
 [http_service]
   internal_port = 8080
